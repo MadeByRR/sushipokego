@@ -1,1 +1,1 @@
-# sushipokego
+# SushiPokeGo.pl
