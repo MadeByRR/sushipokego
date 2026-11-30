@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5ed">
+<title>SushiPokeGo.pl</title>
+<meta name="description" content="Sushi Poke Go Bydgoszcz — wybierz lokal, zostaw opinię lub zamów online.">
+<style>
+:root { --green:#245c3e; --dark:#142b20; --muted:#69766b; --paper:#f6f7f1; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:24px; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--dark); background:radial-gradient(ellipse at 12% 8%,#dcebd4 0%,transparent 42%),radial-gradient(ellipse at 94% 95%,#e0e9ce 0%,transparent 45%),var(--paper); }
+main { width:min(100%,460px); text-align:center; }
+.card { padding:clamp(26px,6vw,48px); border:1px solid #fff; background:rgba(255,255,255,.86); border-radius:36px; box-shadow:0 24px 80px #173a2314,0 4px 16px #173a2308; }
+.logo { width:132px; height:132px; margin:0 auto 25px; display:grid; place-items:center; border-radius:50%; background:#edf3e6; overflow:hidden; }
+.logo img { width:100%; height:100%; object-fit:contain; }
+.logo-fallback { font-size:30px; font-weight:850; letter-spacing:-2px; color:var(--green); }
+[hidden] { display:none !important; }
+.eyebrow { font-size:11px; font-weight:800; letter-spacing:.24em; text-transform:uppercase; color:var(--green); }
+h1 { margin:12px 0 10px; font-size:clamp(29px,7vw,43px); letter-spacing:-.065em; line-height:1.08; }
+h1 span { color:var(--green); }
+p { color:var(--muted); line-height:1.6; margin:0; font-size:15px; }
+.actions { display:grid; gap:12px; margin-top:32px; }
+button,a { -webkit-tap-highlight-color:transparent; font:inherit; }
+.action { display:flex; align-items:center; gap:14px; width:100%; padding:16px; border:1px solid #dfe7dd; border-radius:19px; text-align:left; background:#fff; color:var(--dark); cursor:pointer; transition:transform .2s,box-shadow .2s,background .2s; }
+
+.action.primary { background:var(--green); color:#fff; border-color:var(--green); }
+
+.action:active { transform:scale(.98); }
+.icon { display:grid; place-items:center; width:47px; height:47px; border-radius:14px; flex:none; background:#edf3e8; color:var(--green); }
+.primary .icon { color:#fff; background:#ffffff20; }
+svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.copy { flex:1; min-width:0; }
+.copy strong { display:block; font-size:17px; font-weight:750; }
+.copy small { display:block; font-size:12px; margin-top:3px; opacity:.72; }
+.arrow { width:19px; flex:none; }
+footer { margin-top:22px; color:var(--muted); font-size:12px; letter-spacing:.05em; }
+dialog { width:min(440px,calc(100% - 32px)); max-height:calc(100% - 32px); padding:28px; border:0; border-radius:28px; color:var(--dark); background:white; box-shadow:0 24px 80px #10271e40; }
+dialog[open] { animation:appear .24s ease-out; }
+dialog::backdrop { background:#142b2080; backdrop-filter:blur(7px); }
+@keyframes appear { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
+.dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.close { display:grid; place-items:center; border:0; border-radius:50%; width:40px; height:40px; flex:none; color:var(--dark); background:#f0f3ed; cursor:pointer; }
+h2 { font-size:25px; letter-spacing:-.04em; margin:14px 0 5px; }
+.locations { display:grid; gap:10px; margin-top:24px; }
+.location { text-decoration:none; }
+.location .copy strong { font-size:15px; }
+:focus-visible { outline:3px solid #79a96c; outline-offset:4px; }
+@media (max-width:360px) { body { padding:14px; } .card { padding:22px; } dialog { padding:20px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+/* Responsive visual system; animations use opacity and transforms. */
+:root { --green:#245c3e; --dark:#142b20; --muted:#607165; --paper:#f6f7f1; --ease:cubic-bezier(.2,.8,.2,1); }
+html { color-scheme:light; }
+body { isolation:isolate; overflow-x:hidden; padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); background:#f3f5ed; }
+.ambient { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 12% 8%,#e0ebd4,transparent 58%),radial-gradient(ellipse at 92% 92%,#e4ead5,transparent 58%); }
+.ambient i { position:absolute; width:clamp(240px,46vw,650px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#a6cd9b80 0%,#b5d5a530 45%,transparent 72%); animation:drift 18s ease-in-out infinite alternate; }
+.ambient i:nth-child(1) { top:-15%; left:-12%; }
+.ambient i:nth-child(2) { bottom:-20%; right:-15%; background:radial-gradient(circle,#d2dd9d99 0%,#dce6b330 47%,transparent 72%); animation-delay:-7s; animation-duration:23s; }
+.ambient i:nth-child(3) { top:38%; right:12%; width:clamp(160px,24vw,340px); opacity:.6; animation-delay:-3s; animation-duration:21s; }
+@keyframes drift { from {transform:translate3d(-4%,-3%,0) scale(.93)} to {transform:translate3d(20%,15%,0) scale(1.13)} }
+main { width:min(100%,500px); }
+.card { position:relative; overflow:hidden; isolation:isolate; padding:clamp(24px,6vw,48px); background:linear-gradient(145deg,#fffffffa,#ffffffdf); border:1px solid #fff; box-shadow:0 28px 80px #173a231c,0 4px 18px #173a230a; animation:card-in .85s var(--ease) both; }
+.card::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,transparent,#87b97b,#245c3e,#b3cf95,transparent); background-size:200% 100%; animation:glint 7s ease-in-out infinite alternate; }
+@keyframes glint { to {background-position:100% 0} }
+@keyframes card-in { from {opacity:0;transform:translate3d(0,22px,0) scale(.97)} to {opacity:1;transform:none} }
+@keyframes item-in { from {opacity:0;transform:translate3d(0,14px,0)} to {opacity:1;transform:none} }
+.logo { position:relative; width:clamp(110px,29vw,146px); height:auto; aspect-ratio:1; background:transparent; border-radius:30px; overflow:visible; animation:logo-in .95s .10s var(--ease) both; }
+.logo img { border-radius:inherit; }
+.logo-fallback { display:grid; place-items:center; width:100%; height:100%; border-radius:28px; background:#edf3e6; }
+@keyframes logo-in { from {opacity:0;transform:translateY(12px) scale(.83) rotate(-5deg)} to {opacity:1;transform:none} }
+.card .eyebrow { animation:item-in .6s .19s var(--ease) both; }
+.card h1 { animation:item-in .65s .25s var(--ease) both; }
+.card p { animation:item-in .65s .33s var(--ease) both; }
+.actions { gap:14px; }
+.actions > .action { animation:item-in .7s .42s var(--ease) both; }
+.actions > .action:nth-child(2) { animation-delay:.52s; }
+/* Remove entrance animation after completion so hover and press can take over. */
+.actions > .action.ready { animation:none; }
+.action { position:relative; overflow:hidden; min-height:78px; touch-action:manipulation; transition:transform .28s var(--ease),box-shadow .28s var(--ease),background .25s,border-color .25s; }
+.action .arrow { transition:transform .3s var(--ease); }
+.action .icon { transition:transform .35s var(--ease),background .25s; }
+.action.primary { background:linear-gradient(135deg,#36794e,#245c3e 75%); box-shadow:0 8px 20px #245c3e25; }
+.action.primary::after { content:""; position:absolute; inset:-30% auto -30% -60%; width:35%; pointer-events:none; background:linear-gradient(90deg,transparent,#ffffff20,transparent); transform:skewX(-20deg); animation:shine 5.5s 1.4s ease-in-out infinite; }
+@keyframes shine { 0%,65% {left:-60%} 85%,100% {left:125%} }
+@media (hover:hover) and (pointer:fine) {
+  .action:hover {transform:translateY(-3px);border-color:#b9d1b3;box-shadow:0 12px 25px #173a231a;}
+  .action:hover .arrow {transform:translateX(4px)}
+  .action:hover .icon {transform:scale(1.09) rotate(-5deg)}
+  .action.primary:hover {background:linear-gradient(135deg,#3b8054,#19492f);box-shadow:0 12px 25px #245c3e39;}
+  .close:hover {transform:rotate(8deg);background:#e5eee0;}
+}
+.action:active {transform:scale(.97);}
+.action .ripple { position:absolute; border-radius:50%; pointer-events:none; background:currentColor; opacity:.13; transform:translate(-50%,-50%) scale(0); animation:ripple .6s ease-out forwards; }
+@keyframes ripple { to {transform:translate(-50%,-50%) scale(1);opacity:0} }
+footer { animation:item-in .65s .65s var(--ease) both; }
+dialog { width:min(460px,calc(100% - 32px)); max-height:calc(100% - 32px); padding:30px; overflow:auto; overscroll-behavior:contain; }
+dialog[open] { animation:modal-in .38s var(--ease) both; }
+dialog[open].closing { animation:modal-out .23s ease-in both; }
+dialog::backdrop { background:#142b207d; -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); animation:fade-in .28s ease both; }
+dialog.closing::backdrop { animation:fade-out .23s ease both; }
+@keyframes fade-in {from {opacity:0} to {opacity:1}}
+@keyframes fade-out {to {opacity:0}}
+@keyframes modal-in {from {opacity:0;transform:translateY(22px) scale(.94)} to {opacity:1;transform:none}}
+@keyframes modal-out {to {opacity:0;transform:translateY(16px) scale(.96)}}
+.close { width:44px; height:44px; transition:transform .25s,background .25s; touch-action:manipulation; }
+.close:active { transform:scale(.93); }
+dialog[open]:not(.closing) .locations a { animation:item-in .45s .08s var(--ease) both; }
+dialog[open]:not(.closing) .locations a:nth-child(2) { animation-delay:.15s; }
+dialog[open]:not(.closing) .locations a.ready { animation:none; }
+.sheet-handle { display:none; }
+@media (max-width:600px) {
+  .card {border-radius:29px;}
+  .action {min-height:76px;padding:14px;gap:12px;}
+  .copy small {line-height:1.35;}
+  dialog {position:fixed; inset:auto 0 0; margin:0 auto; width:100%; max-width:none; max-height:calc(100% - 12px); border-radius:28px 28px 0 0; padding:14px max(22px,env(safe-area-inset-right)) max(28px,calc(env(safe-area-inset-bottom) + 18px)) max(22px,env(safe-area-inset-left));}
+  .sheet-handle {display:block;width:36px;height:4px;border-radius:4px;background:#d6e0d4;margin:0 auto 15px;}
+  dialog[open] {animation:sheet-in .42s var(--ease) both;}
+  dialog[open].closing {animation:sheet-out .24s ease-in both;}
+  @keyframes sheet-in {from {transform:translateY(100%)} to {transform:none}}
+  @keyframes sheet-out {to {transform:translateY(100%)}}
+}
+@media (max-width:360px) {body{padding:14px}.card{padding:22px}.action{padding:12px;gap:9px}.icon{width:42px;height:42px}.copy small{font-size:11px}h1{font-size:clamp(24px,8.2vw,29px)}}
+@media (max-height:520px) and (orientation:landscape) {body{padding:16px}.logo{width:82px;margin-bottom:12px}.card{padding:22px}.actions{margin-top:20px}.action{min-height:65px}.ambient i{animation:none}}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <section class="card" aria-label="Sushi Poke Go Bydgoszcz">
+    <div class="logo">
+      <img src="logo.png" alt="Sushi Poke Go" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+      <span class="logo-fallback" hidden>SPG.</span>
+    </div>
+    <div class="eyebrow">Sushi · Poke · Ramen</div>
+    <h1>SushiPokeGo<span>.pl</span></h1>
+    <p>Twój ulubiony smak w Bydgoszczy.<br>Wybierz, co chcesz zrobić.</p>
+    <div class="actions">
+      <button class="action" type="button" aria-haspopup="dialog" data-mode="reviews">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span>
+        <span class="copy"><strong>Opinie</strong><small>Podziel się swoją opinią w Google</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="action primary" type="button" aria-haspopup="dialog" data-mode="order">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="copy"><strong>Zamów</strong><small>Zobacz menu i zamów online</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </section>
+  <footer>Sushi Poke Go · Bydgoszcz</footer>
+</main>
+<dialog id="locationDialog" aria-labelledby="dialogTitle" aria-describedby="dialogDescription">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="dialog-head">
+    <div class="eyebrow" id="dialogLabel">Sushi Poke Go</div>
+    <button class="close" type="button" aria-label="Zamknij" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <h2 id="dialogTitle">Wybierz lokalizację</h2>
+  <p id="dialogDescription"></p>
+  <div class="locations">
+    <a class="action location" id="centrum" target="_blank" rel="noopener noreferrer">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+      <span class="copy"><strong>SushiPokeGo Bydgoszcz Centrum</strong><small>Bydgoszcz · Centrum</small></span>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+    <a class="action location" id="fordon" target="_blank" rel="noopener noreferrer">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+      <span class="copy"><strong>SushiPokeGo Bydgoszcz Fordon</strong><small>Bydgoszcz · Fordon</small></span>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+  </div>
+</dialog>
+<script>
+const links = {
+  reviews: {
+    centrum: 'https://search.google.com/local/writereview?placeid=ChIJhWeLkcoTA0cR_Hnd-BPvb9I',
+    fordon: 'https://search.google.com/local/writereview?placeid=ChIJld-gufUXA0cRWlK6Eljb1Zk'
+  },
+  order: {
+    centrum: 'https://sushipokegobygoszczcentrum.choiceqr.com/pl/section:menu',
+    fordon: 'https://sushipokegofordon.choiceqr.com/pl/section:menu'
+  }
+};
+const dialog = document.getElementById('locationDialog');
+document.querySelectorAll('[data-mode]').forEach(button => {
+  button.addEventListener('click', () => {
+    const mode = button.dataset.mode;
+    document.getElementById('dialogLabel').textContent = mode === 'reviews' ? 'Opinie Google' : 'Zamów online';
+    document.getElementById('dialogDescription').textContent = mode === 'reviews'
+      ? 'Wybierz restaurację, której chcesz wystawić opinię.'
+      : 'Wybierz restaurację, aby przejść do jej menu.';
+    document.getElementById('centrum').href = links[mode].centrum;
+    document.getElementById('fordon').href = links[mode].fordon;
+    dialog.classList.remove('closing');
+    dialog.querySelectorAll('.location').forEach(a => a.classList.remove('ready'));
+    dialog.showModal();
+  });
+});
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let closeTimer;
+function closeAnimated() {
+  if (!dialog.open || dialog.classList.contains('closing')) return;
+  if (reducedMotion.matches) { dialog.close(); return; }
+  dialog.classList.add('closing');
+  closeTimer = setTimeout(() => { if(dialog.open) dialog.close(); }, 260);
+}
+dialog.addEventListener('animationend', e => {
+  if (e.target === dialog && dialog.classList.contains('closing')) {
+    clearTimeout(closeTimer); dialog.close();
+  }
+});
+dialog.addEventListener('close', () => {
+  clearTimeout(closeTimer);
+  dialog.classList.remove('closing');
+});
+dialog.addEventListener('cancel', e => {e.preventDefault(); closeAnimated();});
+dialog.querySelector('.close').addEventListener('click', closeAnimated);
+dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if(event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeAnimated(); } });
+dialog.querySelectorAll('a').forEach(a => a.addEventListener('click', closeAnimated));
+document.querySelectorAll('.action').forEach(el => {
+  el.addEventListener('animationend', e => {
+    if (e.target === el && e.animationName === 'item-in') el.classList.add('ready');
+  });
+  el.addEventListener('pointerdown', e => {
+    if (reducedMotion.matches || e.button !== 0) return;
+    const rect = el.getBoundingClientRect();
+    const dot = document.createElement('span');
+    const size = Math.max(rect.width,rect.height)*2.1;
+    dot.className = 'ripple';
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left}px;top:${e.clientY-rect.top}px`;
+    el.appendChild(dot);
+    dot.addEventListener('animationend', () => dot.remove(), {once:true});
+    setTimeout(() => dot.remove(), 750);
+  });
+});
+</script>
+</body>
+</html>
